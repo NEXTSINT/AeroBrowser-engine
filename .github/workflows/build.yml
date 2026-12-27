@@ -6,7 +6,8 @@ run-name: CEF ${{ inputs.cef_version || 'of CEF_VERSION' }} with codecs (${{ inp
 # for each platform asked, and leaves the "minimal" binary distributions as
 # artifacts, which its last job publishes (publish.yml).
 #
-# Started by hand: Actions > Build CEF > Run workflow. Each platform is a chain
+# Started by Watch CEF (watch.yml), or by hand: Actions > Build CEF > Run
+# workflow. Each platform is a chain
 # of jobs of its own (build-platform.yml), side by side with the others. The
 # platforms are those of platforms.json, each with its script in
 # scripts/platforms.
@@ -48,10 +49,10 @@ permissions:
   contents: read
   actions: write # deleting the build trees that the next job unpacked
 
-# One run per set of platforms: a retry of one platform does not wait for the
-# build of another.
+# One run per version. With one for all, a third version would cancel the second
+# that still waits for the first.
 concurrency:
-  group: build-${{ inputs.platforms }}
+  group: build-${{ inputs.platforms }}-${{ inputs.cef_version }}
   cancel-in-progress: false
 
 jobs:

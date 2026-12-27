@@ -66,3 +66,9 @@ jobs:
       - name: Delete the run's remaining build trees
         if: inputs.drop_trees
         run: scripts/cef-build.sh drop-artifacts cef-state-
+
+      # It announces the engine, and starts the version that waited for this one.
+      - name: Tell the watcher
+        if: always()
+        continue-on-error: true
+        run: gh workflow run watch.yml --ref main

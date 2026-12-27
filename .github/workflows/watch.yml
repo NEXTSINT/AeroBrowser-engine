@@ -1,0 +1,51 @@
+name: Watch CEF
+
+# Four times a day, looks for a new engine worth building, starts it, carries on
+# builds that broke off, and opens an issue when an engine is ready or when a
+# build cannot do without a person. What it decides and why: scripts/watch.mjs.
+#
+# Publish CEF starts it too, at the end of each build.
+
+on:
+  # Not on the hour, when GitHub delays scheduled runs the most, or drops them.
+  schedule:
+    - cron: "23 1,7,13,19 * * *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Only say what it would do
+        type: boolean
+        default: false
+
+permissions:
+  contents: write # commits CEF_VERSION
+  actions: write # starts Build CEF, or carries it on
+  issues: write # tells the owner
+
+concurrency:
+  group: watch
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    name: Look for a new engine
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      # Its credentials stay, for the push of CEF_VERSION.
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+
+      - name: Check the watcher itself
+        run: node --test scripts/
+
+      - name: Look, and do what is needed
+        env:
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if [[ "$DRY_RUN" == true ]]; then node scripts/watch.mjs --dry-run; else node scripts/watch.mjs; fi
