@@ -40,7 +40,7 @@ jobs:
           ref: main
 
       - name: Check the watcher itself
-        run: node --test scripts/
+        run: node --test scripts/watch.test.mjs
 
       - name: Look, and do what is needed
         env:
